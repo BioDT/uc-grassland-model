@@ -71,7 +71,7 @@ public:
     /**
      * @brief Total number of individual plants across all cohorts (sum of `amount`).
      */
-    int totalNumberOfPlantsInCommunity;
+    double totalNumberOfPlantsInCommunity;
 
     /**
      * @brief Height of the tallest plant in the community (cm).
