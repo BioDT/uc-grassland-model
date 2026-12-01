@@ -287,6 +287,11 @@ h2H	-20000
 \unit:
 \description:waterpotential maximal uptake high Respiration (only required for BODIUM coupling)
 
+permanentWiltingPoint	-1500000
+\datatype:float
+\unit:Pa
+\description:Permanent wilting water potential for BODIUM coupling
+
 crowdingCalculationFromPlantTopLayer	1
 \datatype:integer
 \unit:

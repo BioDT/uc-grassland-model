@@ -319,7 +319,7 @@ void INPUT::extractDataTypeForExtractedValue(UTILS utils, std::string keyword)
  *                                 from `parameter.referenceJulianDayStart`)
  *
  * For scalar types, non-negative range checks are applied (with named exceptions
- * such as `randomNumberGeneratorSeed`, `h2H`, `h2L`). For string parameters,
+ * such as `randomNumberGeneratorSeed`, `h2H`, `h2L`, `permanentWiltingPoint`). For string parameters,
  * a `.txt` extension is appended if missing (except for IDs and coordinate strings).
  * Errors are reported via `utils.handleError()` for out-of-range or missing values.
  *
@@ -356,7 +356,7 @@ void INPUT::convertAndCheckAndSetParameterValue(UTILS utils, std::string keyword
         try
         {
             float value = std::stof(keywordLineValues.at(0));
-            if (value < 0 && keyword != "h2H" && keyword != "h2L")
+            if (value < 0 && keyword != "h2H" && keyword != "h2L" && keyword != "permanentWiltingPoint")
             {
                 throw std::out_of_range("Value of parameter " + keyword + " is outside the valid range! Value is not allowed to be negative!");
             }
@@ -689,6 +689,7 @@ void INPUT::transferPlantTraitsParameterValueToModelParameter(PARAMETER &paramet
     /* parameter relevant for coupling */
     parameter.h2L = configParFloat["h2L"];
     parameter.h2H = configParFloat["h2H"];
+    parameter.permanentWiltingPoint = configParFloat["permanentWiltingPoint"];
     parameter.crowdingCalculationFromPlantTopLayer = configParInt["crowdingCalculationFromPlantTopLayer"];
     parameter.minLayerReductionFactorFromAverage = configParInt["minLayerReductionFactorFromAverage"];
     parameter.disableRunoff = configParBool["disableRunoff"];

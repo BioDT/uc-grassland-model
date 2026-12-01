@@ -180,7 +180,7 @@ public:
          "plantGppReductionBySoilWaterApproach", "lowerSoilWaterFractionForPlantGppReduction",
          "lowerSoilWaterContentForPlantGppReduction", "upperSoilWaterContentForPlantGppReduction",
          "plantResponseToTemperatureQ10Base", "plantResponseToTemperatureQ10Reference",
-         "h2L", "h2H", "crowdingCalculationFromPlantTopLayer", "minLayerReductionFactorFromAverage", "disableRunoff", "tresholdCohortDeathDeterministic"};
+         "h2L", "h2H", "permanentWiltingPoint", "crowdingCalculationFromPlantTopLayer", "minLayerReductionFactorFromAverage", "disableRunoff", "tresholdCohortDeathDeterministic"};
 
     /** @brief Number of plant functional types (PFTs) in the simulation. */
     int pftCount;
@@ -395,16 +395,21 @@ public:
     // ---- Coupling-specific parameters ----------------------------------------
 
     /**
-     * @brief Lower radiation threshold for the coupling light-scaling function
-     *        (MJ m⁻² d⁻¹ or matching weather input units).
+     * @brief Waterpotential maximal uptake low Respiration.
+     *        (Pa).
      */
     double h2L;
 
     /**
-     * @brief Upper radiation threshold for the coupling light-scaling function
-     *        (same units as `h2L`).
+     * @brief waterpotential maximal uptake high Respiration.
+     *        (Pa).
      */
     double h2H;
+
+    /**
+     * @brief BODIUM permanent wilting water potential (Pa).
+     */
+    double permanentWiltingPoint;
 
     /**
      * @brief `1` if crowding mortality uses per-height-layer covered area;
