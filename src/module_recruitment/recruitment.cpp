@@ -332,7 +332,7 @@ void RECRUITMENT::seedlingCrowdingMortality(UTILS utils, PARAMETER parameter, CO
     }
     newCoveredAreaOfAllPlants = coveredAreaOfAllPlants + requiredSpaceForNewSeedlings;
 
-    if (newCoveredAreaOfAllPlants > SIMULATION_AREA)
+    if (newCoveredAreaOfAllPlants > SIMULATION_AREA && requiredSpaceForNewSeedlings > 0.0)
     {
         availableSpaceForNewSeedlings = std::max(SIMULATION_AREA - coveredAreaOfAllPlants, 0.0);
         reductionOfNewSeedlingsByCrowding = availableSpaceForNewSeedlings / requiredSpaceForNewSeedlings;
