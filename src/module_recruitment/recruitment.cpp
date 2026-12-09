@@ -202,7 +202,7 @@ void RECRUITMENT::calculateSeedGerminationToSeedlings(UTILS utils, PARAMETER par
 {
     for (int pft = 0; pft < parameter.pftCount; pft++)
     {
-        for (int seedCohortIndex = 0; seedCohortIndex < seedGerminationTimeCounter[pft].size(); seedCohortIndex++)
+        for (int seedCohortIndex = 0; seedCohortIndex < seedGerminationTimeCounter[pft].size();)
         {
             seedGerminationTimeCounter[pft].at(seedCohortIndex) -= 1;     // account for this day for germination by decreasing counter by one
             if (seedGerminationTimeCounter[pft].at(seedCohortIndex) == 0) /* only if counter is 0 seeds are now ready to germinate as seedlings */
@@ -222,6 +222,10 @@ void RECRUITMENT::calculateSeedGerminationToSeedlings(UTILS utils, PARAMETER par
 
                 // update seed pool after germination
                 updateSeedPool(pft, seedCohortIndex);
+            }
+            else
+            {
+                ++seedCohortIndex; // only increase index if no germination happened, otherwise the next batch is now at the same index
             }
         }
     }
