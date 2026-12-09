@@ -45,18 +45,10 @@ void MORTALITY::doPlantMortality(UTILS utils, PARAMETER parameter, COMMUNITY &co
         // 2. Crowding mortality
         if (parameter.crowdingMortalityActivated)
         {
-            if (parameter.stochasticSimulation)
-            {
-                community.randomNumberIndex++;
-            }
             doPlantCrowding(parameter, utils, soil, community, cohortIndex, pft);
         }
 
         // 3. Basic mortality
-        if (parameter.stochasticSimulation)
-        {
-            community.randomNumberIndex++;
-        }
         doBasicMortality(utils, parameter, soil, community, cohortIndex, pft);
     }
 
@@ -410,8 +402,7 @@ void MORTALITY::doPlantCrowding(PARAMETER parameter, UTILS utils, SOIL &soil, CO
             if (parameter.stochasticSimulation)
             {
                 std::uniform_real_distribution<> dis(0.0, 1.0);
-                std::mt19937 gen(community.randomNumberIndex); // generator initialized with the incremental variable
-                double randomNumber = dis(gen);
+                double randomNumber = dis(community.randomNumberGenerator);
 
                 double letAnotherPlantDy = amountOfTooManyPlants - int(amountOfTooManyPlants);
                 amountOfTooManyPlants = int(amountOfTooManyPlants);
@@ -476,8 +467,7 @@ void MORTALITY::doBasicMortality(UTILS utils, PARAMETER parameter, SOIL &soil, C
             /* stochastic basic mortality */
             /* draw number of dying plants from binomial distribution */
             std::binomial_distribution<> d(static_cast<int>(community.allPlants[cohortIndex]->amount), mortalityProbability);
-            std::mt19937 gen(community.randomNumberIndex); // generator initialized with the incremental variable
-            amountOfPlantsToDie = d(gen);
+            amountOfPlantsToDie = d(community.randomNumberGenerator);
         }
         else
         {

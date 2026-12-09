@@ -17,6 +17,7 @@
 #include "plant.h"
 #include "allometry.h"
 #include "../utils/utils.h"
+#include <random>
 #include <vector>
 #include <memory>
 #include <algorithm>
@@ -38,14 +39,12 @@ public:
     ~COMMUNITY();
 
     /**
-     * @brief Seed for the random number sequence shared by all stochastic
-     *        processes within a time step.
+     * @brief >Random number generator used by all stochastic
+     *        processes.
      *
-     * Initialised from `parameter.randomNumberGeneratorSeed` and incremented
-     * by 1 before each stochastic draw (crowding and basic mortality) so that
-     * every draw uses a different but reproducible sub-sequence.
+     * Initialised from `parameter.randomNumberGeneratorSeed` and advances its state on each call.
      */
-    int randomNumberIndex;
+    std::mt19937 randomNumberGenerator;
 
     /**
      * @brief Container of all living plant cohorts in the community.

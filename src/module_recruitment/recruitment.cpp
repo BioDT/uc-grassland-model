@@ -262,12 +262,8 @@ void RECRUITMENT::calculateNumberOfGerminatingSeeds(UTILS utils, PARAMETER param
     // stochasticity in ceiling or flooring of the calculated number of germinating seeds if not integer
     if (parameter.stochasticSimulation && ((calculatedNumberOfSeeds - integerPartOfCalculatedNumberOfSeeds) > 0))
     {
-        double randomNumber = -1;
-        community.randomNumberIndex++;
-
         std::uniform_real_distribution<> dis(0.0, 1.0);
-        std::mt19937 gen(community.randomNumberIndex); // generator initialized with the incremental variable
-        randomNumber = dis(gen);
+        double randomNumber = dis(community.randomNumberGenerator);
         if (randomNumber <= (calculatedNumberOfSeeds - integerPartOfCalculatedNumberOfSeeds))
         {
             successfullGerminatedSeeds.at(pft) = integerPartOfCalculatedNumberOfSeeds + 1;
