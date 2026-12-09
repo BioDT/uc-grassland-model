@@ -343,7 +343,11 @@ void RECRUITMENT::seedlingCrowdingMortality(UTILS utils, PARAMETER parameter, CO
 
         for (int pft = 0; pft < parameter.pftCount; pft++)
         {
-            successfullGerminatedSeeds.at(pft) = std::floor(successfullGerminatedSeeds.at(pft) * reductionOfNewSeedlingsByCrowding);
+            successfullGerminatedSeeds.at(pft) *= reductionOfNewSeedlingsByCrowding;
+            if (parameter.stochasticSimulation)
+            {
+                successfullGerminatedSeeds.at(pft) = std::floor(successfullGerminatedSeeds.at(pft));
+            }
         }
     }
 }
