@@ -90,6 +90,7 @@ public:
     double getLai();
     double getMeanWaterLimitationFactor();
     double getMeanNitrogenLimitationFactor();
+    int getNumberOfCohorts();
     double getNumberOfPlants();
     double getNumberOfPlantsAboveClippingHeight();
     double getNumberOfPlantsAbove10cm();
