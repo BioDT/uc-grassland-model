@@ -103,25 +103,26 @@ void RECRUITMENT::getIncomingSeedsBySowing(PARAMETER parameter, MANAGEMENT manag
  *
  * Iterates over all cohorts. For each cohort that has reached maturity
  * (`height >= maturityHeights[pft]`) and has a positive `recruitmentBiomass`,
- * computes the number of seeds as:
+ * divides the cohort's total reproductive biomass by the mass of one seed:
  * @f[
- *   N_{\text{seeds}} = \left\lfloor
+ *   N_{\text{seeds}} =
  *     \frac{\text{amount} \times B_{\text{recruitment}}}{m_{\text{seed}}}
- *     + 0.5 \right\rfloor
  * @f]
+ * In both modes, the cohort produces only the whole seeds its biomass can fund.
  * If `parameter.seedsFromMaturePlantsActivated` is `true`, adds the count to
  * `incomingSeeds[pft]`; otherwise records them in `outgoingSeeds[pft]`
- * (dispersed away from the plot). In both cases, `recruitmentBiomass`,
- * `recruitmentCarbon`, and `recruitmentNitrogen` are reset to zero.
+ * (dispersed away from the plot).
+ * The unused biomass, carbon, and nitrogen stay in the cohort's
+ * reproductive pools for later seed production.
  *
  * @param parameter Read-only; provides `seedsFromMaturePlantsActivated`,
  *                  `maturityHeights`, `seedMasses`, and `pftCount`.
- * @param community Plant community; `recruitmentBiomass` and derived C/N fields
- *                  reset to zero for each producing cohort.
+ * @param community Plant community; reproductive biomass and its C/N pools
+ *                  are reduced by the share used to produce whole seeds.
  */
 void RECRUITMENT::getIncomingSeedsByPlantReproduction(PARAMETER parameter, COMMUNITY &community)
 {
-    int pft, numberOfSeeds;
+    int pft;
 
     for (int cohortIndex = 0; cohortIndex < community.totalNumberOfCohortsInCommunity; cohortIndex++)
     {
@@ -133,20 +134,28 @@ void RECRUITMENT::getIncomingSeedsByPlantReproduction(PARAMETER parameter, COMMU
         {
             if (community.allPlants[cohortIndex]->recruitmentBiomass > 0)
             {
-                numberOfSeeds = (int)floor((community.allPlants[cohortIndex]->amount * community.allPlants[cohortIndex]->recruitmentBiomass / parameter.seedMasses[pft]) + 0.5);
-                if (parameter.seedsFromMaturePlantsActivated)
+                const double seedEquivalents = community.allPlants[cohortIndex]->amount *
+                                               community.allPlants[cohortIndex]->recruitmentBiomass /
+                                               parameter.seedMasses[pft];
+                const int numberOfSeeds = static_cast<int>(std::floor(seedEquivalents));
+                if (numberOfSeeds > 0)
                 {
-                    incomingSeeds[pft] += numberOfSeeds;
-                    outgoingSeeds[pft] += 0;
+                    if (parameter.seedsFromMaturePlantsActivated)
+                    {
+                        incomingSeeds[pft] += numberOfSeeds;
+                        outgoingSeeds[pft] += 0;
+                    }
+                    else
+                    {
+                        incomingSeeds[pft] += 0;
+                        outgoingSeeds[pft] += numberOfSeeds;
+                    }
+                    const double remainingFraction =
+                        (seedEquivalents - numberOfSeeds) / seedEquivalents;
+                    community.allPlants[cohortIndex]->recruitmentBiomass *= remainingFraction;
+                    community.allPlants[cohortIndex]->recruitmentCarbon *= remainingFraction;
+                    community.allPlants[cohortIndex]->recruitmentNitrogen *= remainingFraction;
                 }
-                else
-                {
-                    incomingSeeds[pft] += 0;
-                    outgoingSeeds[pft] += numberOfSeeds;
-                }
-                community.allPlants[cohortIndex]->recruitmentBiomass = 0;
-                community.allPlants[cohortIndex]->recruitmentCarbon = 0;
-                community.allPlants[cohortIndex]->recruitmentNitrogen = 0;
             }
         }
     }
@@ -247,17 +256,16 @@ void RECRUITMENT::calculateSeedGerminationToSeedlings(UTILS utils, PARAMETER par
  * @param utils          Utility object for error handling.
  * @param parameter      Read-only; provides `seedGerminationRates`, `pftCount`,
  *                       and `stochasticSimulation` flag.
- * @param community      Plant community; `randomNumberIndex` incremented for the
- *                       stochastic draw.
+ * @param community      Plant community; its generator supplies the stochastic draw.
  * @param pft            PFT index of the batch being processed.
  * @param seedCohortIndex Index of the seed-cohort batch in `seedPool[pft]`.
  */
 void RECRUITMENT::calculateNumberOfGerminatingSeeds(UTILS utils, PARAMETER parameter, COMMUNITY &community, int pft, int seedCohortIndex)
 {
-    int integerPartOfCalculatedNumberOfSeeds;
-    double calculatedNumberOfSeeds;
-    calculatedNumberOfSeeds = seedPool[pft].at(seedCohortIndex) * parameter.seedGerminationRates[pft];
-    integerPartOfCalculatedNumberOfSeeds = std::floor(calculatedNumberOfSeeds);
+    const double calculatedNumberOfSeeds =
+        seedPool[pft].at(seedCohortIndex) * parameter.seedGerminationRates[pft];
+    const int integerPartOfCalculatedNumberOfSeeds =
+        static_cast<int>(std::floor(calculatedNumberOfSeeds));
 
     // stochasticity in ceiling or flooring of the calculated number of germinating seeds if not integer
     if (parameter.stochasticSimulation && ((calculatedNumberOfSeeds - integerPartOfCalculatedNumberOfSeeds) > 0))
