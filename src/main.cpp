@@ -84,7 +84,15 @@ int main(int argc, char *argv[])
      * @param soil Soil data for the simulation.
      * @param management Management actions to be simulated.
      */
-    input.getInputData(path, utils, parameter, weather, soil, management);
+    try
+    {
+        input.getInputData(path, utils, parameter, weather, soil, management);
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << e.what() << std::endl;
+        return 1;
+    }
 
     /**
      * @brief Initializes variables and sets up initial conditions for the simulation.
