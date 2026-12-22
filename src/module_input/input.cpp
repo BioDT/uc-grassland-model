@@ -135,8 +135,7 @@ bool INPUT::searchParameterInInputFile(std::string keyword, const char *filename
     else
     {
         std::string s = filename;
-        utils.handleError("Cannot open the file" + s + ". There is no simuation possible. Please check if the file exists.");
-        return false;
+        throw std::runtime_error("Cannot open the file" + s + ". There is no simuation possible. Please check if the file exists.");
     }
 }
 
@@ -1020,7 +1019,7 @@ void INPUT::openAndReadWeatherFile(std::string path, UTILS utils, PARAMETER &par
     }
     else
     {
-        utils.handleError("Error (weather input): The weather file cannot be opened. Please check the name in the configuration file.");
+        throw std::runtime_error("Error (weather input): The weather file cannot be opened. Please check the name in the configuration file.");
     }
 }
 
@@ -1287,7 +1286,7 @@ void INPUT::openAndReadManagementFile(std::string path, UTILS utils, PARAMETER &
     }
     else
     {
-        utils.handleError("Error (management input): The management file cannot be opened. Please check the name in the configuration file.");
+        throw std::runtime_error("Error (management input): The management file cannot be opened. Please check the name in the configuration file.");
     }
 }
 
@@ -1456,6 +1455,6 @@ void INPUT::openAndReadSoilFile(std::string path, UTILS utils, PARAMETER &parame
     }
     else
     {
-        utils.handleError("Error (soil input): The soil file cannot be opened. Please check the name in the configuration file.");
+        throw std::runtime_error("Error (soil input): The soil file cannot be opened. Please check the name in the configuration file.");
     }
 }
