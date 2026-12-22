@@ -76,6 +76,9 @@ cdef class GrassmindModel():
         cdef vector[double] v = self.py_grassmind.getNumberOfPlantsPerHeight()
         return np.asarray(v, dtype=np.double)
 
+    def get_number_of_cohorts(self):
+        return self.py_grassmind.getNumberOfCohorts()
+
     def get_number_of_plants(self):
         return self.py_grassmind.getNumberOfPlants()
 

@@ -308,6 +308,11 @@ double PYTHONINTERFACE::getMeanNitrogenLimitationFactor()
     return summedNitrogenLimitationFactor/numberOfPlants;
 }
 
+int PYTHONINTERFACE::getNumberOfCohorts()
+{
+    return static_cast<int>(community.allPlants.size());
+}
+
 double PYTHONINTERFACE::getNumberOfPlants()
 {
     return community.totalNumberOfPlantsInCommunity;

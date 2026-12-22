@@ -1096,7 +1096,7 @@ void SOIL::calculateSoilWaterUptakePerPlant(UTILS utils, COMMUNITY &community)
  * weighted by the relative water potential contribution.
  *
  * @param utils     Utility object (reserved).
- * @param parameter Provides BODIUM coupling constants (h2L, h2H) and soil-layer
+ * @param parameter Provides BODIUM coupling thresholds (h2L, h2H, permanentWiltingPoint) and soil-layer
  *                  widths for root-surface calculation.
  * @param community Plant community; `limitingFactorGppWater`, `soilWaterUptake`,
  *                  and per-layer uptake fields updated per cohort.
@@ -1108,8 +1108,7 @@ void SOIL::calculateBodiumSoilWaterLimitationAndWaterUptake(UTILS utils, PARAMET
     \brief		Calculates water reduction factor plantwise and water uptake (transpiration) per layer
     */
     // const taken from Bodium:
-    double h3 = -1500000;       // values from Wesseling and Brandyk, 1985, Pa, except h3, Hydrus Doku S. 109 //
-                                // as PWP definition in chernozem
+    const double h3 = parameter.permanentWiltingPoint;
     double h2L = parameter.h2L; //-300000; //-80000;
     double h2H = parameter.h2H; //-50000; //-20000;
     double h1 = -2500;

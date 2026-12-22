@@ -613,11 +613,21 @@ void GROWTH::doPlantGrowthInSizeAndAging(UTILS utils, PARAMETER parameter, COMMU
         double widthBeforeGrowth = community.allPlants.at(cohortindex)->width;
         double heightMatchingWidthByRatio = allometry.heightFromWidthByRatio(widthBeforeGrowth, parameter.plantHeightToWidthRatio[pft]);
 
-        if (heightBeforeGrowth < heightMatchingWidthByRatio)
-        { /// regrowing (e.g. after mowing): all biomass increment is put only into height growth, until height-width-ratio is reached again
-            double newHeightByGrowthOnlyInHeight = allometry.heightFromShootBiomassWidthShootCorrection(utils, community.allPlants.at(cohortindex)->shootBiomass, widthBeforeGrowth, parameter.plantShootCorrectionFactor[pft]);
-            /// update new height based on biomass increment
-            community.allPlants.at(cohortindex)->height = newHeightByGrowthOnlyInHeight;
+        const bool wasRegrowing = heightBeforeGrowth < heightMatchingWidthByRatio;
+        double heightAtFixedWidth = heightBeforeGrowth;
+
+        if (wasRegrowing)
+        {
+            heightAtFixedWidth = allometry.heightFromShootBiomassWidthShootCorrection(
+                utils,
+                community.allPlants.at(cohortindex)->shootBiomass,
+                widthBeforeGrowth,
+                parameter.plantShootCorrectionFactor[pft]);
+        }
+
+        if (wasRegrowing && heightAtFixedWidth < heightMatchingWidthByRatio)
+        { /// regrowing plants: only height growth only if it would not exceed the ratio-based height for the current width
+            community.allPlants.at(cohortindex)->height = heightAtFixedWidth;
         }
         else
         { /// normal geometry calculation can be used again: growth in width and height proportionally

@@ -64,11 +64,10 @@ void INIT::initTimeVariables(PARAMETER &parameter)
  * If `parameter.randomNumberGeneratorSeed` is set to `std::numeric_limits<int>::min()`
  * (the sentinel value indicating no user-specified seed), a non-deterministic seed is
  * drawn from `std::random_device` and stored back in `parameter.randomNumberGeneratorSeed`.
- * The seed is then assigned to `community.randomNumberIndex` so that all stochastic
+ * The seed is then assigned to `community.randomNumberGenerator` so that all stochastic
  * processes in the simulation share the same reproducible sequence.
  *
  * @param parameter Model parameter struct; `randomNumberGeneratorSeed` may be updated.
- * @param community Plant community object; `randomNumberIndex` is set to the chosen seed.
  */
 void INIT::initRandomNumberGeneratorSeed(PARAMETER &parameter, COMMUNITY &community)
 {
@@ -77,7 +76,7 @@ void INIT::initRandomNumberGeneratorSeed(PARAMETER &parameter, COMMUNITY &commun
         std::random_device rd; // seed generator
         parameter.randomNumberGeneratorSeed = rd();
     }
-    community.randomNumberIndex = parameter.randomNumberGeneratorSeed;
+    community.randomNumberGenerator.seed(parameter.randomNumberGeneratorSeed);
 }
 
 /**
